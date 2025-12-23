@@ -1,45 +1,57 @@
-import { NextResponse } from "next/server";
-import dbConnect from "@/lib/db";
+
+import connectDB from "../../../lib/db";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
+import { NextResponse } from "next/server";
 
 export async function POST(req) {
   try {
-    const { name, email, password } = await req.json();
+    const { firstName, lastName, email, password, confirmPassword } =
+      await req.json();
 
-    if (!name || !email || !password) {
+    // Validation
+    if (!firstName || !lastName || !email || !password || !confirmPassword) {
       return NextResponse.json(
-        { error: "All fields required" },
+        { message: "All fields are required" },
         { status: 400 }
       );
     }
 
-    await dbConnect();
+    if (password !== confirmPassword) {
+      return NextResponse.json(
+        { message: "Passwords do not match" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return NextResponse.json(
-        { error: "User already exists" },
+        { message: "Email already registered" },
         { status: 400 }
       );
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-      name,
+    await User.create({
+      firstName,
+      lastName,
       email,
       password: hashedPassword,
     });
 
     return NextResponse.json(
-      { message: "User created successfully", user },
+      { message: "User registered successfully" },
       { status: 201 }
     );
   } catch (error) {
     return NextResponse.json(
-      { error: "Server error" },
+      { message: "Server error" },
       { status: 500 }
     );
   }
 }
+
