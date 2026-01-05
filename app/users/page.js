@@ -80,12 +80,17 @@ export default function TodoApp() {
                 >
                   Edit
                 </button>
+
+
+
                 <button
                   onClick={() => handleDelete(index)}
                   className="text-red-600 hover:underline"
                 >
                   Delete
                 </button>
+
+
               </div>
             </li>
           ))}
